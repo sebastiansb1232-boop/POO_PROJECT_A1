@@ -1,0 +1,82 @@
+# 6. Manual de usuario
+
+## 6.1 Instalar (Windows)
+
+Necesitas Python 3.11 o más nuevo.
+
+```
+git clone https://github.com/sebastiansb1232-boop/POO_PROJECT_A1.git
+cd POO_PROJECT_A1
+py -m pip install -e .[dev]
+py -m pytest            # opcional: comprueba que todo funciona (79 pruebas)
+```
+
+En Linux o macOS es lo mismo, cambiando `py` por `python3`.
+
+## 6.2 Abrir la página en la PC
+
+```
+py scripts/serve.py
+```
+
+Abre `http://localhost:8000`. Las sesiones se guardan en `gaitguard_sessions.db`. Para no guardar nada: `py scripts/serve.py --db memory`.
+
+## 6.3 Usarla desde el celular
+
+El navegador del celular solo entrega el acelerómetro en una página **HTTPS**. La forma más fácil es un túnel:
+
+```
+py scripts/serve.py                                  # terminal 1
+cloudflared tunnel --url http://localhost:8000       # terminal 2
+```
+
+`cloudflared` imprime una dirección `https://algo.trycloudflare.com`. Ábrela en el celular. (`ngrok http 8000` funciona igual.)
+
+En iPhone, al pulsar el botón aparece un permiso de "movimiento y orientación": hay que aceptarlo.
+
+## 6.4 Las cuatro pestañas
+
+### En vivo
+1. Pulsa **Usar sensores del celular** (o **Modo simulado** si estás en la PC).
+2. Camina con normalidad unos 80 segundos. La barra muestra cuánto falta para terminar la calibración.
+3. Cuando termina, el estado pasa a **Marcha normal** y aparecen:
+   - **Desviación z**: qué tan distinta es tu marcha de tu referencia. Las líneas punteadas son los umbrales de vigilancia y de alerta.
+   - **Qué cambió más**: las tres medidas que más se movieron.
+   - **Perfil de la marcha**: las 10 medidas como barras; las rojas se movieron más de 3 σ.
+   - **Eventos y resumen**: cuándo cambió de nivel, el pico y el porcentaje de tiempo en cada nivel.
+4. Para probar, camina cojeando o con una mochila pesada (o marca **Simular marcha deteriorada**).
+5. **Detener y guardar** termina la sesión y la manda al Historial. **Exportar CSV** descarga todos los datos.
+
+Consejos: mantén la pantalla encendida (el navegador deja de mandar datos si se apaga) y no cambies de pestaña.
+
+### Simulación
+Ajusta los días, cuándo empieza el deterioro, cuánto empeora, la variabilidad de los contextos, el modelo de IA y la semilla. Pulsa **Simular**. Verás:
+- Cuándo alerta la línea base ancla y cuándo (o si) alerta el detector que solo se adapta.
+- El gráfico de ambos índices por día (pasa el mouse para ver los valores).
+- La tabla de alertas con sus causas.
+
+### Arquitectura POO
+La genera el propio programa leyendo su código: cifras, los 18 conceptos de POO con el archivo donde se ven, los 11 patrones de diseño, los plugins registrados y los árboles de herencia. El buscador filtra los conceptos.
+
+### Historial
+Lista las sesiones guardadas con su duración, pico, tiempo en cada nivel, gráfico y eventos. Cada una se puede exportar a CSV.
+
+## 6.5 Scripts de consola
+
+| Comando | Qué hace |
+|---|---|
+| `py scripts/demo.py` | Una persona, 60 días, con y sin contexto; imprime alertas |
+| `py scripts/benchmark.py --subjects 8 --days 40 --workers 4` | Compara serie vs. procesos |
+| `py scripts/evaluate.py --seeds 5` | Evalúa todos los modelos con 20 personas cada uno |
+| `py scripts/uml.py` | Regenera los diagramas de clases desde el código |
+| `py scripts/oop_map.py` | Regenera `docs/OOP.md` |
+
+## 6.6 Problemas comunes
+
+| Síntoma | Causa | Solución |
+|---|---|---|
+| "Los sensores del navegador requieren HTTPS" | La página se abrió con `http://` | Usa el túnel `https://` |
+| "Permiso de movimiento denegado" (iPhone) | Se rechazó el permiso | Ajustes › Safari › Movimiento y orientación, y recargar |
+| Se queda en "Sin caminar" | El celular está quieto o en una mesa | Camina; la página ignora los momentos sin movimiento |
+| La calibración vuelve a empezar | Cambiaste de bolsillo a mano (otro contexto) | Es normal: cada contexto tiene su propia referencia |
+| `ModuleNotFoundError: fastapi` | Falta instalar los extras | `py -m pip install -e .[web]` |

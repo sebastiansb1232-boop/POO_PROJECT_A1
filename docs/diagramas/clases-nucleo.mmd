@@ -1,0 +1,163 @@
+classDiagram
+  direction LR
+  class Registry {
+    +register(name)
+    +create(name, params)
+    +names()
+    +items()
+    +__contains__(name)
+  }
+  class Settings {
+    <<dataclass>>
+    +SignalConfig signal
+    +BaselineConfig baseline
+    +DriftConfig drift
+    +LiveConfig live
+    +without_context(n_contexts)
+  }
+  class Context {
+    <<dataclass>>
+    +Placement placement
+    +Terrain terrain
+    +__str__()
+    +as_plain()
+    +parse(text)$
+  }
+  class Severity {
+    <<enumeration>>
+    CALIBRATING
+    NORMAL
+    WATCH
+    ALERT
+  }
+  class Recording {
+    <<dataclass>>
+    +ndarray signal
+    +float fs
+    +int day
+    +str subject_id
+    +Context? true_context
+    +__len__()
+    +duration_s
+  }
+  class DayReport {
+    <<dataclass>>
+    +int day
+    +Context context
+    +int n_windows
+    +Severity severity
+    +float? z_slow
+    +float? z_fast
+    +float? drift_index
+    +float? fast_index
+    +float trend
+  }
+  class DictSerializable {
+    +to_dict()
+  }
+  class DataSource {
+    <<abstract>>
+    +recordings()*
+    +__iter__()
+  }
+  class SyntheticGaitSource {
+    +days()
+    +recordings()
+    +simulate(day, context, level)
+  }
+  class FleetSource {
+    +recordings()
+  }
+  class PipelineStep {
+    <<abstract>>
+    +apply(data)*
+    +__call__(data)
+  }
+  class WindowStep {
+    <<abstract>>
+    +transform(window)*
+    +apply(windows)
+  }
+  class LowPassFilter {
+    +apply(recording)
+  }
+  class Windower {
+    +apply(recording)
+  }
+  class ContextAnnotator {
+    +transform(window)
+  }
+  class FeatureExtractor {
+    +transform(window)
+  }
+  class Pipeline {
+    +__call__(data)
+    +from_spec(spec)$
+  }
+  class AnomalyModel {
+    <<abstract>>
+    +fit(X)
+    +score(X)
+    #_validate(X)$
+    #_fit(X)*
+    #_score(X)*
+  }
+  class PCAMonitorModel {
+  }
+  class IsolationForestModel {
+  }
+  class AutoencoderModel {
+    +loss_curve
+  }
+  class EnsembleModel {
+  }
+  class Reference {
+    +is_fitted
+    +fit(X)
+    +zscores(X)
+  }
+  class ContextBaseline {
+    +calibrated
+    +observe(X)
+  }
+  class DriftAnalyzer {
+    +update(scores)
+  }
+  class FeatureAttribution {
+    +fit(X)
+    +shifts(X)
+    +explain(X)
+    +top(shifts)
+  }
+  class GaitMonitor {
+    +run(source)
+    +process_day(recordings)
+    +observe(features)
+  }
+  DictSerializable <|-- DayReport
+  DataSource <|-- SyntheticGaitSource
+  DataSource <|-- FleetSource
+  PipelineStep <|-- WindowStep
+  PipelineStep <|-- LowPassFilter
+  PipelineStep <|-- Windower
+  WindowStep <|-- ContextAnnotator
+  WindowStep <|-- FeatureExtractor
+  AnomalyModel <|-- PCAMonitorModel
+  AnomalyModel <|-- IsolationForestModel
+  AnomalyModel <|-- AutoencoderModel
+  AnomalyModel <|-- EnsembleModel
+  GaitMonitor *-- ContextBaseline : 1 por contexto
+  GaitMonitor *-- DriftAnalyzer : 1 por contexto
+  GaitMonitor o-- Pipeline
+  GaitMonitor ..> DataSource : lee
+  GaitMonitor ..> DayReport : produce
+  GaitMonitor o-- Settings
+  Pipeline o-- PipelineStep : pasos
+  ContextBaseline *-- Reference : lenta + rápida
+  ContextBaseline *-- FeatureAttribution
+  Reference o-- AnomalyModel : modelo
+  EnsembleModel o-- AnomalyModel : miembros
+  Registry ..> AnomalyModel : crea
+  DayReport -- Context
+  DayReport -- Severity
+  DataSource ..> Recording : produce

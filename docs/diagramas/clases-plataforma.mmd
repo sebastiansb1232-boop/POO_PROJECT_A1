@@ -1,0 +1,176 @@
+classDiagram
+  direction LR
+  class Alert {
+    <<dataclass>>
+    +int day
+    +Context context
+    +Severity severity
+    +str message
+    +str subject_id
+    +__str__()
+  }
+  class Notifier {
+    <<abstract>>
+    +notify(alert)*
+  }
+  class ConsoleNotifier {
+    +notify(alert)
+  }
+  class MemoryNotifier {
+    +notify(alert)
+    +__len__()
+    +__iter__()
+  }
+  class CallbackNotifier {
+    +notify(alert)
+  }
+  class MinSeverityNotifier {
+    +notify(alert)
+  }
+  class AlertBus {
+    +subscribe(notifier)
+    +unsubscribe(notifier)
+    +publish(alert)
+    +__len__()
+  }
+  class Repository {
+    <<abstract>>
+    +add(item)*
+    +get(item_id)*
+    +list(limit)*
+    +clear()*
+    +__len__()*
+    +__iter__()
+  }
+  class InMemoryRepository {
+    +add(item)
+    +get(item_id)
+    +list(limit)
+    +clear()
+    +__len__()
+  }
+  class SqliteRepository {
+    +add(item)
+    +get(item_id)
+    +list(limit)
+    +clear()
+    +__len__()
+    +close()
+    +__enter__()
+    +__exit__(exc_info)
+  }
+  class SessionRecord {
+    <<dataclass>>
+    +str kind
+    +str started_at
+    +float duration_s
+    +int windows
+    +float peak_z
+    +dict seconds_by_level
+    +list events
+    +list timeline
+    +int? id
+  }
+  class LiveSession {
+    +reset()
+    +push(t, xyz)
+  }
+  class LiveResult {
+    <<dataclass>>
+    +LiveStatus status
+    +str context
+    +float? cadence_hz
+    +float progress
+    +float? z
+    +float? z_smooth
+    +str level
+    +tuple drivers
+    +tuple profile
+  }
+  class SessionTracker {
+    +observe(result)
+    +__len__()
+    +__iter__()
+    +duration_s
+    +to_record()
+  }
+  class SessionEvent {
+    <<dataclass>>
+    +float at_s
+    +str kind
+    +str level
+    +str text
+  }
+  class LiveConnection {
+    +hello()
+    +run()
+  }
+  class SimulationService {
+  }
+  class SimulationRequest {
+    <<dataclass>>
+    +int n_days
+    +int drift_start
+    +int drift_end
+    +float max_deterioration
+    +int? acute_day
+    +int seed
+    +float mix_variation
+    +bool use_context
+    +str model
+  }
+  class SimulationResult {
+    <<dataclass>>
+    +SimulationRequest request
+    +dict thresholds
+    +dict series
+    +list alerts
+    +int? first_alert_day
+    +int? first_fast_alert_day
+    +int false_watch_days
+    +float elapsed_s
+  }
+  class ArchitectureInspector {
+    +classes()
+    +tree(root)
+    +trees()
+    +registries()$
+    +stats()
+    +report()
+  }
+  class StreamEngine {
+    +run(source)
+  }
+  class FleetMonitor {
+    +monitor_for(subject_id)
+    +observe(features)
+    +subjects
+  }
+  class GaitGuardError {
+  }
+  class StorageError {
+  }
+  class SimulationError {
+  }
+  Notifier <|-- ConsoleNotifier
+  Notifier <|-- MemoryNotifier
+  Notifier <|-- CallbackNotifier
+  Notifier <|-- MinSeverityNotifier
+  Repository <|-- InMemoryRepository
+  Repository <|-- SqliteRepository
+  GaitGuardError <|-- StorageError
+  AlertBus o-- Notifier : suscriptores
+  MinSeverityNotifier o-- Notifier : envuelve
+  AlertBus ..> Alert : publica
+  LiveConnection *-- LiveSession
+  LiveConnection *-- SessionTracker
+  LiveConnection o-- Repository : guarda en
+  LiveSession ..> LiveResult : produce
+  SessionTracker ..> SessionEvent : emite
+  SessionTracker ..> SessionRecord : resume en
+  Repository ..> SessionRecord : guarda
+  SimulationService ..> SimulationRequest : recibe
+  SimulationService ..> SimulationResult : devuelve
+  StreamEngine o-- FleetMonitor
+  SqliteRepository ..> StorageError : lanza
+  SimulationRequest ..> SimulationError : lanza
