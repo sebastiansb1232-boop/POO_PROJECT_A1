@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>GaitGuard</title>
+<link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <h1>GaitGuard</h1>
+    <span class="conn"><span class="dot" id="dot"></span><span id="conn">desconectado</span></span>
+  </div>
+  <nav class="tabs" role="tablist" aria-label="Secciones">
+    <button role="tab" id="tab-live" aria-controls="panel-live" aria-selected="true">En vivo</button>
+    <button role="tab" id="tab-sim" aria-controls="panel-sim" aria-selected="false">Simulación</button>
+    <button role="tab" id="tab-arch" aria-controls="panel-arch" aria-selected="false">Arquitectura POO</button>
+    <button role="tab" id="tab-history" aria-controls="panel-history" aria-selected="false">Historial</button>
+  </nav>
+</header>
+
+<main>
+  <!-- ============ EN VIVO ============ -->
+  <section id="panel-live" role="tabpanel" aria-labelledby="tab-live" class="grid live">
+    <div class="col">
+      <div class="card" aria-live="polite">
+        <p id="status" class="status">Listo para empezar</p>
+        <p id="hint" class="muted">Pulsa «Usar sensores del celular» y camina con normalidad.</p>
+        <div class="bar" role="progressbar" aria-label="Calibración" aria-valuemin="0" aria-valuemax="100" id="barwrap"><i id="bar"></i></div>
+      </div>
+      <div class="card stats">
+        <div class="stat"><small>Contexto</small><b id="context">—</b></div>
+        <div class="stat"><small>Cadencia</small><b id="cadence">—</b></div>
+        <div class="stat"><small>Desviación z</small><b id="z">—</b></div>
+      </div>
+      <div class="card">
+        <h2>Desviación frente a tu marcha normal</h2>
+        <canvas id="chart" role="img" aria-label="Gráfico de la desviación z en el tiempo"></canvas>
+        <div class="legend"><span class="key watch">vigilancia</span><span class="key alert">alerta</span></div>
+      </div>
+      <div class="card controls">
+        <div class="row">
+          <button class="primary" id="btn-sensors">Usar sensores del celular</button>
+          <button id="btn-sim">Modo simulado</button>
+          <button id="btn-stop" disabled>Detener y guardar</button>
+        </div>
+        <div class="row">
+          <label>Velocidad
+            <select id="speed"><option value="1">1×</option><option value="4" selected>4×</option><option value="8">8×</option></select>
+          </label>
+          <label><input type="checkbox" id="degrade"> Simular marcha deteriorada</label>
+        </div>
+        <div class="row">
+          <label><input type="checkbox" id="useContext" checked> Separar por contexto</label>
+          <label><input type="checkbox" id="vibrate" checked> Vibrar en alerta</label>
+        </div>
+        <div class="row">
+          <button id="btn-reset" disabled>Reiniciar calibración</button>
+          <button id="btn-csv" disabled>Exportar CSV</button>
+        </div>
+        <p id="message" role="alert" class="error"></p>
+      </div>
+    </div>
+    <div class="col">
+      <div class="card">
+        <h2>Qué cambió más</h2>
+        <ul class="chips" id="drivers"><li>Aparece al terminar la calibración</li></ul>
+      </div>
+      <div class="card">
+        <h2>Perfil de la marcha <small class="muted">(desviación de cada medida, en σ)</small></h2>
+        <div id="profile" class="bars"><p class="muted">Aparece al terminar la calibración.</p></div>
+      </div>
+      <div class="card">
+        <h2>Resumen de la sesión</h2>
+        <div class="stats four" id="summary">
+          <div class="stat"><small>Duración</small><b data-k="time">0:00</b></div>
+          <div class="stat"><small>Pico z</small><b data-k="peak">—</b></div>
+          <div class="stat"><small>En vigilancia</small><b data-k="watch">0 %</b></div>
+          <div class="stat"><small>En alerta</small><b data-k="alert">0 %</b></div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Eventos</h2>
+        <ol class="events" id="events"><li class="muted">Sin eventos todavía.</li></ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SIMULACION ============ -->
+  <section id="panel-sim" role="tabpanel" aria-labelledby="tab-sim" class="grid sim" hidden>
+    <div class="col narrow">
+      <form class="card form" id="sim-form">
+        <h2>Escenario</h2>
+        <label>Días simulados <output id="o-n_days"></output><input type="range" name="n_days" min="30" max="80" value="50"></label>
+        <label>La deriva empieza el día <output id="o-drift_start"></output><input type="range" name="drift_start" min="15" max="60" value="20"></label>
+        <label>…y llega a su máximo el día <output id="o-drift_end"></output><input type="range" name="drift_end" min="20" max="100" value="45"></label>
+        <label>Deterioro máximo <output id="o-max_deterioration"></output><input type="range" name="max_deterioration" min="0.1" max="1" step="0.05" value="0.6"></label>
+        <label>Variabilidad de los contextos <output id="o-mix_variation"></output><input type="range" name="mix_variation" min="0" max="0.9" step="0.1" value="0"></label>
+        <div class="row">
+          <label><input type="checkbox" name="acute" checked> Día anómalo aislado en el día</label>
+          <input type="number" name="acute_day" value="12" min="0" max="80" class="num">
+        </div>
+        <label class="stacked">Modelo de anomalía
+          <select name="model" id="sim-model">
+            <option value="pca">PCA (T² + SPE)</option>
+            <option value="iforest">Isolation Forest</option>
+            <option value="autoencoder">Autoencoder (red neuronal, más lento)</option>
+            <option value="ensemble">Ensamble PCA + Isolation Forest</option>
+          </select>
+        </label>
+        <div class="row">
+          <label>Semilla <input type="number" name="seed" value="7" min="0" max="9999" class="num"></label>
+          <label><input type="checkbox" name="use_context" checked> Una línea base por contexto</label>
+        </div>
+        <button class="primary" type="submit" id="sim-run">Simular</button>
+        <p class="error" id="sim-error" role="alert"></p>
+      </form>
+      <div class="card muted small">
+        <b>Qué se simula.</b> Una persona cuya marcha se deteriora poco a poco. Cada día se generan caminatas en
+        distintos contextos y se pasan por el mismo <code>GaitMonitor</code> que usa el modo por lotes.
+      </div>
+    </div>
+    <div class="col">
+      <div class="card" id="sim-empty"><p class="muted">Ajusta el escenario y pulsa <b>Simular</b>. Tarda unos segundos.</p></div>
+      <div id="sim-result" hidden class="stack">
+        <div class="stats four card" id="sim-kpis"></div>
+        <div class="card">
+          <div class="row between">
+            <h2>Doble línea base</h2>
+            <label>Contexto <select id="sim-context"></select></label>
+          </div>
+          <canvas id="sim-chart" class="tall" role="img" aria-label="Índice de deriva por día"></canvas>
+          <div class="legend" id="sim-legend"></div>
+          <p class="muted small" id="sim-story"></p>
+        </div>
+        <div class="card">
+          <h2>Alertas emitidas</h2>
+          <div class="table-wrap"><table id="sim-alerts"><thead><tr><th>Día</th><th>Contexto</th><th>Nivel</th><th>Causas</th></tr></thead><tbody></tbody></table></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ARQUITECTURA ============ -->
+  <section id="panel-arch" role="tabpanel" aria-labelledby="tab-arch" class="stack" hidden>
+    <div class="card intro">
+      <h2>El proyecto se describe a sí mismo</h2>
+      <p class="muted">Esta pestaña no es texto escrito a mano: el servidor recorre el código con <code>inspect</code>,
+        <code>pkgutil</code> y <code>__subclasses__()</code> y arma estas listas en vivo. Cada referencia se resuelve
+        contra el código real, así que si una clase desaparece, la prueba falla.</p>
+    </div>
+    <div class="stats six card" id="arch-stats"></div>
+    <div class="card"><div class="row between"><h2>Conceptos de POO en el código</h2>
+      <input type="search" id="arch-filter" placeholder="Filtrar…" aria-label="Filtrar conceptos"></div>
+      <div id="arch-concepts" class="cards"></div></div>
+    <div class="card"><h2>Patrones de diseño</h2><div id="arch-patterns" class="cards"></div></div>
+    <div class="card"><h2>Plugins registrados <small class="muted">(se crean por nombre desde el <code>Registry</code>)</small></h2>
+      <div id="arch-registries" class="cards"></div></div>
+    <div class="card"><h2>Jerarquías de herencia</h2><div id="arch-trees" class="trees"></div></div>
+  </section>
+
+  <!-- ============ HISTORIAL ============ -->
+  <section id="panel-history" role="tabpanel" aria-labelledby="tab-history" class="stack" hidden>
+    <div class="card"><div class="row between">
+      <h2>Sesiones guardadas</h2>
+      <div class="row"><button id="hist-refresh">Actualizar</button><button id="hist-clear" class="danger">Borrar todo</button></div></div>
+      <p class="muted small">Guardadas por el servidor con un <code>Repository</code> (SQLite si lo inicias con <code>--db</code>).</p>
+    </div>
+    <div id="hist-list" class="stack"></div>
+  </section>
+</main>
+
+<footer>Los datos del acelerómetro se envían solo a este servidor y se procesan en memoria; del historial se guarda
+  únicamente el resumen de cada sesión. Es una herramienta de apoyo, no un diagnóstico médico.</footer>
+
+<script type="module" src="/static/js/main.js"></script>
+</body>
+</html>
