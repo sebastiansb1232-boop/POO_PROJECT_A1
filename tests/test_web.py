@@ -92,7 +92,8 @@ def test_context_off_merges_everything_into_one_context():
 
 # ---------------------------------------------------------------- API REST, estaticos e historial
 def test_static_assets_are_served(client):
-    for path in ("/static/css/app.css", "/static/js/main.js", "/static/js/live.js"):
+    for path in ("/static/css/app.css", "/static/js/main.js", "/static/js/live.js",
+                 "/static/js/home.js", "/static/js/icons.js", "/static/js/gauge.js"):
         assert client.get(path).status_code == 200
 
 

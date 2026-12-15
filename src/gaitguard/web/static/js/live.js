@@ -1,5 +1,6 @@
 import { $, View, clear, clock, ctxName, download, el, featureName } from "./dom.js";
 import { DivergingBars, LineChart } from "./charts.js";
+import { Gauge } from "./gauge.js";
 
 const MAX_POINTS = 90;
 const LEVEL_TEXT = { normal: "Marcha normal", watch: "Vigilancia: algo cambió", alert: "Alerta: marcha muy distinta" };
@@ -127,6 +128,7 @@ export class LiveView extends View {
     this.client = new LiveClient({ onMessage: (m) => this.handle(m), onClose: () => this.closed() });
     this.chart = new LineChart($("#chart"), { compact: true });
     this.bars = new DivergingBars($("#profile"));
+    this.gauge = new Gauge($("#gauge"), { max: 8, watch: this.cfg.watch_z, alert: this.cfg.alert_z });
     this.bind();
     this.drawChart();
   }
@@ -183,7 +185,7 @@ export class LiveView extends View {
   resetSession() {
     this.client.send({ type: "reset" });
     this.points = []; this.stats.reset(); this.lastLevel = null;
-    $("#bar").style.width = "0"; $("#z").textContent = "—";
+    $("#bar").style.width = "0"; $("#z").textContent = "—"; $("#gauge-value").textContent = "—"; this.gauge.set(null);
     this.setStatus("Calibrando…", ""); clear($("#events")).append(el("li", { class: "muted", text: "Sin eventos todavía." }));
     this.updateSummary(); this.drawChart();
   }
@@ -195,7 +197,7 @@ export class LiveView extends View {
 
   // --- mensajes ------------------------------------------------------
   handle(message) {
-    if (message.type === "hello") this.cfg = message;
+    if (message.type === "hello") { this.cfg = message; this.gauge.setScale({ watch: message.watch_z, alert: message.alert_z }); }
     else if (message.type === "result") this.render(message);
     else if (message.type === "event") this.addEvent(message);
     else if (message.type === "saved") { if (this.onSaved) this.onSaved(message.id); }
@@ -222,6 +224,8 @@ export class LiveView extends View {
       this.setStatus(LEVEL_TEXT[r.level], r.level);
       this.hint("Comparado con tu referencia de este contexto.");
       $("#z").textContent = r.z_smooth.toFixed(1);
+      this.gauge.set(Math.max(0, r.z_smooth));
+      $("#gauge-value").textContent = r.z_smooth.toFixed(1);
       this.points.push(r.z_smooth); if (this.points.length > MAX_POINTS) this.points.shift();
       this.drawChart();
       clear($("#drivers")).append(...(r.drivers.length ? r.drivers.map((d) =>
@@ -248,7 +252,10 @@ export class LiveView extends View {
   }
 
   // --- pantalla ------------------------------------------------------
-  setStatus(text, level) { const s = $("#status"); s.textContent = text; s.className = "status " + level; }
+  setStatus(text, level) {
+    const s = $("#status"); s.textContent = text; s.className = "status " + level;
+    $("#status-card").className = "card status-card " + level;
+  }
   hint(text) { $("#hint").textContent = text; }
   say(text) { $("#message").textContent = text || ""; }
 

@@ -34,12 +34,16 @@ cloudflared tunnel --url http://localhost:8000       # terminal 2
 
 En iPhone, al pulsar el botón aparece un permiso de "movimiento y orientación": hay que aceptarlo.
 
-## 6.4 Las cuatro pestañas
+## 6.4 Las cinco pestañas
+
+### Inicio
+La portada del proyecto, pensada para la exposición: el problema, el diferenciador (con un gráfico calculado en vivo por el motor), la comparación con un sistema tradicional, cómo funciona, a quién ayuda, los 8 objetivos con un enlace a la pestaña donde se comprueba cada uno y las cifras de POO.
 
 ### En vivo
 1. Pulsa **Usar sensores del celular** (o **Modo simulado** si estás en la PC).
 2. Camina con normalidad unos 80 segundos. La barra muestra cuánto falta para terminar la calibración.
 3. Cuando termina, el estado pasa a **Marcha normal** y aparecen:
+   - **Medidor**: un semicírculo verde, ámbar y rojo con la aguja en la desviación actual.
    - **Desviación z**: qué tan distinta es tu marcha de tu referencia. Las líneas punteadas son los umbrales de vigilancia y de alerta.
    - **Qué cambió más**: las tres medidas que más se movieron.
    - **Perfil de la marcha**: las 10 medidas como barras; las rojas se movieron más de 3 σ.
@@ -51,6 +55,7 @@ Consejos: mantén la pantalla encendida (el navegador deja de mandar datos si se
 
 ### Simulación
 Ajusta los días, cuándo empieza el deterioro, cuánto empeora, la variabilidad de los contextos, el modelo de IA y la semilla. Pulsa **Simular**. Verás:
+- Un **veredicto** arriba: cuántos días después de empezar el deterioro avisó GaitGuard y si el detector tradicional lo vio.
 - Cuándo alerta la línea base ancla y cuándo (o si) alerta el detector que solo se adapta.
 - El gráfico de ambos índices por día (pasa el mouse para ver los valores).
 - La tabla de alertas con sus causas.

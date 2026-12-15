@@ -56,6 +56,7 @@ export class SimulationView extends View {
       kpi("Cómputo", r.elapsed_s + " s"));
     const select = clear($("#sim-context"));
     Object.keys(r.series).forEach((ctx) => select.append(el("option", { value: ctx, text: ctxName(ctx) })));
+    this.verdict();
     this.draw();
     this.table();
     this.story();
@@ -105,6 +106,23 @@ export class SimulationView extends View {
     const text = message.split("causas: ")[1] || message;
     return text.replace(/([a-z_]+) ([+-]\d+(?:\.\d+)?) sd/g, (_, name, v) =>
       `${featureName(name)} ${+v >= 0 ? "↑" : "↓"}${Math.abs(v)} σ`);
+  }
+
+  /** Lo que hay que mirar primero: cuantos dias antes avisa GaitGuard frente a un detector tradicional. */
+  verdict() {
+    const r = this.result, start = r.request.drift_start, slow = r.first_alert_day, fast = r.first_fast_alert_day;
+    const item = (cls, label, value) => el("div", { class: "vb-item " + cls }, el("small", { text: label }), el("b", { text: value }));
+    const after = slow == null ? "no detectó" : `día ${slow}`;
+    let message;
+    if (slow != null && fast == null) message = ["GaitGuard detectó el deterioro ", `${slow - start} días después de que empezó`, ". El detector tradicional no lo detectó nunca: se acostumbró al cambio."];
+    else if (slow != null && fast != null && slow < fast) message = ["GaitGuard avisó ", `${fast - slow} días antes`, " que el detector tradicional."];
+    else if (slow != null) message = ["Los dos detectores alertaron. Con un deterioro ", "rápido", " ambos lo notan; la ventaja aparece cuando el cambio es lento."];
+    else message = ["Con estos parámetros el cambio es ", "demasiado pequeño", " para alertar."];
+    clear($("#sim-verdict")).append(
+      item("", "La marcha empieza a deteriorarse", `día ${start}`),
+      item("win", "GaitGuard (línea base ancla)", after),
+      item("lose", "Detector tradicional (solo se adapta)", fast == null ? "nunca" : `día ${fast}`),
+      el("p", { class: "vb-text" }, message[0], el("b", { text: message[1] }), message[2]));
   }
 
   story() {

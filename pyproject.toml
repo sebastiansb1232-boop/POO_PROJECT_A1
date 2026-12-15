@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "gaitguard"
-version = "1.0.0"
+version = "1.1.0"
 description = "Deteccion de deriva lenta de la marcha con linea base por contexto"
 requires-python = ">=3.10"
 dependencies = ["numpy>=1.26", "scipy>=1.11", "scikit-learn>=1.3"]

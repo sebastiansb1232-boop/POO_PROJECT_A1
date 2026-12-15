@@ -4,7 +4,7 @@
 
 Proyecto del curso **Programación Orientada a Objetos (BMA15), FIEE, Universidad Nacional de Ingeniería**. Escrito en Python orientado a objetos, con inteligencia artificial, multiprocesamiento y una página web que se usa desde el celular.
 
-![Pestaña Simulación: la línea base ancla alerta el día 31 y la adaptativa nunca](docs/img/simulacion.png)
+![Portada de la página: la línea base ancla alerta el día 31 y el detector tradicional nunca](docs/img/inicio.png)
 
 ---
 
@@ -33,9 +33,9 @@ En la simulación por defecto, la ancla avisa el día 31 y un detector que solo 
 - 🗂️ **Historial** de sesiones en SQLite, con exportación a CSV.
 - 🧩 **Se describe a sí mismo.** Una pestaña lee el código con `inspect` y muestra las clases, los patrones de diseño y los árboles de herencia.
 
-| En vivo | Celular | Arquitectura POO |
+| En vivo | Simulación | Celular |
 |---|---|---|
-| ![En vivo](docs/img/en-vivo.png) | ![Celular](docs/img/celular.png) | ![Arquitectura](docs/img/arquitectura.png) |
+| ![En vivo con medidor de desviación](docs/img/en-vivo.png) | ![Simulación con veredicto](docs/img/simulacion.png) | ![Celular](docs/img/celular.png) |
 
 ## Probarlo en 2 minutos (Windows)
 
@@ -46,7 +46,7 @@ py -m pip install -e .[dev]
 py scripts/serve.py
 ```
 
-Abre `http://localhost:8000`, entra a **En vivo** y pulsa **Modo simulado**. Cuando termine de calibrar, marca **Simular marcha deteriorada** y mira cómo sube la desviación.
+Abre `http://localhost:8000`. La pestaña **Inicio** cuenta el problema, el diferenciador y los objetivos con datos reales del motor. Luego entra a **En vivo** y pulsa **Modo simulado**. Cuando termine de calibrar, marca **Simular marcha deteriorada** y mira cómo sube la desviación.
 
 En Linux o macOS, cambia `py` por `python3`.
 

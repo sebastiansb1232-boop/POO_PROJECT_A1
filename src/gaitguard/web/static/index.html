@@ -10,11 +10,12 @@
 <body>
 <header class="top">
   <div class="top-inner">
-    <h1>GaitGuard</h1>
+    <a class="brand" href="#home" aria-label="GaitGuard, inicio"><span class="logo"><i data-icon="steps" data-size="22"></i></span><span>Gait<b>Guard</b></span></a>
     <span class="conn"><span class="dot" id="dot"></span><span id="conn">desconectado</span></span>
   </div>
   <nav class="tabs" role="tablist" aria-label="Secciones">
-    <button role="tab" id="tab-live" aria-controls="panel-live" aria-selected="true">En vivo</button>
+    <button role="tab" id="tab-home" aria-controls="panel-home" aria-selected="true">Inicio</button>
+    <button role="tab" id="tab-live" aria-controls="panel-live" aria-selected="false">En vivo</button>
     <button role="tab" id="tab-sim" aria-controls="panel-sim" aria-selected="false">Simulación</button>
     <button role="tab" id="tab-arch" aria-controls="panel-arch" aria-selected="false">Arquitectura POO</button>
     <button role="tab" id="tab-history" aria-controls="panel-history" aria-selected="false">Historial</button>
@@ -22,13 +23,142 @@
 </header>
 
 <main>
+  <!-- ============ INICIO ============ -->
+  <section id="panel-home" role="tabpanel" aria-labelledby="tab-home" class="home">
+
+    <div class="hero">
+      <div class="hero-text reveal">
+        <p class="eyebrow light">Proyecto de Programación Orientada a Objetos · FIEE-UNI</p>
+        <h2 class="hero-title">Tu forma de caminar avisa antes.<br><span>GaitGuard la escucha.</span></h2>
+        <p class="hero-lead">Con solo el acelerómetro del celular, GaitGuard aprende cómo camina cada persona y avisa cuando esa marcha
+          se va deteriorando <b>poco a poco</b>: el cambio lento que los sistemas que se adaptan terminan aceptando como normal.</p>
+        <div class="row">
+          <button class="primary big" data-goto="live"><i data-icon="phone" data-size="20"></i> Probar en vivo</button>
+          <button class="ghost big" data-goto="sim"><i data-icon="chart" data-size="20"></i> Ver la simulación</button>
+        </div>
+      </div>
+      <figure class="hero-card reveal">
+        <figcaption>
+          <b>Datos reales del motor</b>
+          <span>50 días simulados · la marcha empieza a deteriorarse el día 20</span>
+        </figcaption>
+        <canvas id="hero-chart" role="img" aria-label="Índice de deriva por día: la línea base ancla sube y alerta; la rápida se adapta y no alerta"></canvas>
+        <div class="verdicts">
+          <div class="verdict good"><i data-icon="anchor" data-size="22"></i><div><small>GaitGuard (ancla)</small><b id="hero-slow">calculando…</b></div></div>
+          <div class="verdict bad"><i data-icon="refresh" data-size="22"></i><div><small>Detector tradicional (se adapta)</small><b id="hero-fast">calculando…</b></div></div>
+        </div>
+      </figure>
+    </div>
+
+    <div class="block reveal">
+      <p class="eyebrow">El problema</p>
+      <h2 class="title">La marcha cambia antes que casi todo, pero cambia despacio</h2>
+      <p class="sub">Ningún día se ve distinto del anterior. La familia convive con el cambio y el médico ve a la persona una vez al año.</p>
+      <div class="feature-grid three">
+        <article class="feature"><span class="badge-icon warn"><i data-icon="elder"></i></span><h3>Antes de una caída</h3>
+          <p>La velocidad al caminar baja durante semanas antes de que un adulto mayor se caiga.</p></article>
+        <article class="feature"><span class="badge-icon warn"><i data-icon="rehab"></i></span><h3>En una recuperación</h3>
+          <p>Pasos más cortos e irregulares avisan que una rehabilitación no va bien.</p></article>
+        <article class="feature"><span class="badge-icon warn"><i data-icon="neuro"></i></span><h3>En lo neurológico</h3>
+          <p>La variabilidad y la asimetría del paso crecen antes de que la persona lo note.</p></article>
+      </div>
+    </div>
+
+    <div class="block reveal">
+      <p class="eyebrow">El diferenciador</p>
+      <h2 class="title">Dos memorias de tu marcha en lugar de una</h2>
+      <div class="duo">
+        <article class="memory anchor-card">
+          <span class="badge-icon"><i data-icon="anchor"></i></span>
+          <h3>Línea base ancla</h3>
+          <p>Se congela al terminar la calibración. Recuerda cómo caminabas al principio y <b>no se olvida</b>.</p>
+        </article>
+        <div class="versus">vs</div>
+        <article class="memory fast-card">
+          <span class="badge-icon"><i data-icon="refresh"></i></span>
+          <h3>Línea base rápida</h3>
+          <p>Se reentrena cada día con la última semana. Es lo que hacen los sistemas habituales: <b>se acostumbra</b> al cambio.</p>
+        </article>
+      </div>
+      <p class="callout"><i data-icon="target"></i><span>Si cambias de golpe, las dos lo notan. Si cambias poco a poco, la rápida se acostumbra y la ancla no.
+        <b>Esa diferencia es la alerta.</b></span></p>
+
+      <div class="table-wrap compare">
+        <table aria-label="Comparación entre un sistema tradicional y GaitGuard">
+          <thead><tr><th></th><th>Sistema tradicional</th><th class="us">GaitGuard</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Contra qué compara</th><td>Los últimos días</td><td class="us">Los últimos días <b>y</b> tu marcha inicial</td></tr>
+            <tr><th scope="row">Deterioro lento</th><td><span class="no"><i data-icon="x" data-size="18"></i> Se acostumbra</span></td><td class="us"><span class="yes"><i data-icon="check" data-size="18"></i> Lo detecta</span></td></tr>
+            <tr><th scope="row">Dónde va el celular</th><td><span class="no"><i data-icon="x" data-size="18"></i> Lo confunde con un cambio</span></td><td class="us"><span class="yes"><i data-icon="check" data-size="18"></i> Una referencia por contexto</span></td></tr>
+            <tr><th scope="row">Explica la alerta</th><td><span class="no"><i data-icon="x" data-size="18"></i> Solo un número</span></td><td class="us"><span class="yes"><i data-icon="check" data-size="18"></i> Qué medida cambió y cuánto</span></td></tr>
+            <tr><th scope="row">Qué hay que instalar</th><td>Una app o un sensor especial</td><td class="us">Nada: se abre en el navegador</td></tr>
+            <tr><th scope="row">Código</th><td>Cerrado</td><td class="us">Abierto y probado (79 pruebas)</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 class="mini-title">Segundo diferenciador: el contexto</h3>
+      <div class="contexts">
+        <div class="ctx-axis"><small>Dónde va el celular</small>
+          <div class="chips big"><span><i data-icon="pocket" data-size="18"></i> bolsillo</span><span><i data-icon="phone" data-size="18"></i> mano</span><span><i data-icon="layers" data-size="18"></i> bolso</span></div></div>
+        <span class="times">×</span>
+        <div class="ctx-axis"><small>Por dónde caminas</small>
+          <div class="chips big"><span><i data-icon="steps" data-size="18"></i> plano</span><span><i data-icon="stairs" data-size="18"></i> escaleras</span></div></div>
+        <span class="times">=</span>
+        <div class="ctx-result"><b>6</b><small>referencias por persona</small></div>
+      </div>
+      <p class="sub">Así, cambiar el celular de bolsillo no se confunde con caminar peor.</p>
+    </div>
+
+    <div class="block reveal">
+      <p class="eyebrow">Cómo funciona</p>
+      <h2 class="title">De la aceleración cruda a una alerta que se entiende</h2>
+      <ol class="flow">
+        <li><span class="step-icon"><i data-icon="phone"></i></span><b>Sensor</b><small>Acelerómetro a 50 Hz desde el navegador</small></li>
+        <li><span class="step-icon"><i data-icon="filter"></i></span><b>Limpieza</b><small>Filtro paso bajo y ventanas de 4 s</small></li>
+        <li><span class="step-icon"><i data-icon="pocket"></i></span><b>Contexto</b><small>Bolsillo, mano o bolso · plano o escaleras</small></li>
+        <li><span class="step-icon"><i data-icon="steps"></i></span><b>10 medidas</b><small>Cadencia, impacto, regularidad, asimetría…</small></li>
+        <li><span class="step-icon"><i data-icon="brain"></i></span><b>IA</b><small>PCA, Isolation Forest, autoencoder o ensamble</small></li>
+        <li><span class="step-icon accent"><i data-icon="bell"></i></span><b>Alerta explicada</b><small>“impacto vertical ↓23 σ, cadencia ↓12 σ”</small></li>
+      </ol>
+    </div>
+
+    <div class="block reveal">
+      <p class="eyebrow">A quién ayuda</p>
+      <h2 class="title">Un aviso temprano para quien cuida</h2>
+      <div class="feature-grid four">
+        <article class="feature"><span class="badge-icon"><i data-icon="elder"></i></span><h3>Geriatría</h3><p>Detectar a tiempo el riesgo de caídas en adultos mayores.</p></article>
+        <article class="feature"><span class="badge-icon"><i data-icon="rehab"></i></span><h3>Fisioterapia</h3><p>Seguir la evolución de un paciente entre una sesión y otra.</p></article>
+        <article class="feature"><span class="badge-icon"><i data-icon="neuro"></i></span><h3>Neurología</h3><p>Vigilar cambios lentos de la marcha en Parkinson o esclerosis múltiple.</p></article>
+        <article class="feature"><span class="badge-icon"><i data-icon="family"></i></span><h3>Familias</h3><p>Saber si algo cambia en un ser querido sin comprar ningún equipo.</p></article>
+      </div>
+      <p class="note"><i data-icon="shield" data-size="18"></i> Es una herramienta de apoyo y alerta temprana, no un diagnóstico médico. Hoy está probada con datos simulados.</p>
+    </div>
+
+    <div class="block reveal">
+      <p class="eyebrow">Objetivos del proyecto</p>
+      <h2 class="title">Lo que nos propusimos, y dónde verlo</h2>
+      <div class="goals" id="goals"></div>
+    </div>
+
+    <div class="block reveal">
+      <p class="eyebrow">Bajo el capó</p>
+      <h2 class="title">Construido con programación orientada a objetos</h2>
+      <div class="numbers" id="home-numbers"></div>
+      <div class="row center"><button class="ghost" data-goto="arch"><i data-icon="code" data-size="20"></i> Ver la arquitectura POO</button></div>
+    </div>
+  </section>
+
   <!-- ============ EN VIVO ============ -->
-  <section id="panel-live" role="tabpanel" aria-labelledby="tab-live" class="grid live">
+  <section id="panel-live" role="tabpanel" aria-labelledby="tab-live" class="grid live" hidden>
     <div class="col">
-      <div class="card" aria-live="polite">
-        <p id="status" class="status">Listo para empezar</p>
-        <p id="hint" class="muted">Pulsa «Usar sensores del celular» y camina con normalidad.</p>
-        <div class="bar" role="progressbar" aria-label="Calibración" aria-valuemin="0" aria-valuemax="100" id="barwrap"><i id="bar"></i></div>
+      <div class="card status-card" id="status-card" aria-live="polite">
+        <div>
+          <p id="status" class="status">Listo para empezar</p>
+          <p id="hint" class="muted">Pulsa «Usar sensores del celular» y camina con normalidad.</p>
+          <div class="bar" role="progressbar" aria-label="Calibración" aria-valuemin="0" aria-valuemax="100" id="barwrap"><i id="bar"></i></div>
+        </div>
+        <div class="gauge"><div id="gauge"></div><span class="gauge-value" id="gauge-value">—</span><span class="gauge-label">desviación z</span></div>
       </div>
       <div class="card stats">
         <div class="stat"><small>Contexto</small><b id="context">—</b></div>
@@ -125,6 +255,7 @@
     <div class="col">
       <div class="card" id="sim-empty"><p class="muted">Ajusta el escenario y pulsa <b>Simular</b>. Tarda unos segundos.</p></div>
       <div id="sim-result" hidden class="stack">
+        <div class="verdict-banner" id="sim-verdict"></div>
         <div class="stats four card" id="sim-kpis"></div>
         <div class="card">
           <div class="row between">
