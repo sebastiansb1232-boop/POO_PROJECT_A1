@@ -149,3 +149,14 @@ def test_models_endpoint_and_unknown_model(client):
     assert "autoencoder" in client.get("/api/models").json()
     bad = client.post("/api/simulate", json={"model": "nope"})
     assert bad.status_code == 422 and "modelo desconocido" in bad.json()["detail"]
+
+
+def test_self_signed_certificate_covers_local_ips_and_is_reused(tmp_path):
+    from gaitguard.web.tls import SelfSignedCertificate
+    cert = SelfSignedCertificate(tmp_path, ("127.0.0.1", "10.0.0.5")).ensure()
+    assert cert.cert_path.exists() and cert.key_path.exists()
+    first = cert.cert_path.read_bytes()
+    SelfSignedCertificate(tmp_path, ("10.0.0.5",)).ensure()                  # ya cubierta: no se regenera
+    assert cert.cert_path.read_bytes() == first
+    SelfSignedCertificate(tmp_path, ("192.168.1.9",)).ensure()               # IP nueva: se regenera
+    assert cert.cert_path.read_bytes() != first

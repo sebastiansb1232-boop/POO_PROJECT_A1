@@ -23,16 +23,34 @@ Abre `http://localhost:8000`. Las sesiones se guardan en `gaitguard_sessions.db`
 
 ## 6.3 Usarla desde el celular
 
-El navegador del celular solo entrega el acelerómetro en una página **HTTPS**. La forma más fácil es un túnel:
+El navegador del celular solo entrega el acelerómetro en una página **HTTPS**. Hay dos caminos.
+
+### Opción A (recomendada): HTTPS propio en tu red
+
+No depende de ningún DNS. La PC y el celular tienen que estar en la misma red (el mismo Wi-Fi, o la PC conectada al hotspot del celular).
+
+```
+py -m pip install -e .[web]
+py scripts/serve.py --https
+```
+
+La terminal muestra la dirección para el celular, por ejemplo `https://10.129.45.50:8000`. Ábrela en el celular. La primera vez aparece una advertencia de seguridad, porque el certificado lo creó tu PC:
+
+- **Chrome:** «Configuración avanzada» › «Acceder a … (sitio no seguro)».
+- **Safari:** «Mostrar detalles» › «visitar este sitio web».
+
+Si el celular no carga la página, Windows está bloqueando la conexión: en «Firewall de Windows Defender › Permitir una aplicación», marca **Python** en redes privadas **y** públicas (una red de hotspot suele quedar como pública).
+
+### Opción B: túnel de Cloudflare
 
 ```
 py scripts/serve.py                                  # terminal 1
 cloudflared tunnel --url http://localhost:8000       # terminal 2
 ```
 
-`cloudflared` imprime una dirección `https://algo.trycloudflare.com`. Ábrela en el celular. (`ngrok http 8000` funciona igual.)
+`cloudflared` imprime una dirección `https://algo.trycloudflare.com`. Espera un minuto antes de abrirla: si la abres al instante, el DNS de tu red puede guardar en caché que «no existe» (`DNS_PROBE_FINISHED_NXDOMAIN`) durante varios minutos. Si pasa, usa la opción A o cambia el DNS a `1.1.1.1`.
 
-En iPhone, al pulsar el botón aparece un permiso de "movimiento y orientación": hay que aceptarlo.
+En iPhone, al pulsar el botón aparece un permiso de «movimiento y orientación»: hay que aceptarlo.
 
 ## 6.4 Las cinco pestañas
 
@@ -85,3 +103,5 @@ Lista las sesiones guardadas con su duración, pico, tiempo en cada nivel, gráf
 | Se queda en "Sin caminar" | El celular está quieto o en una mesa | Camina; la página ignora los momentos sin movimiento |
 | La calibración vuelve a empezar | Cambiaste de bolsillo a mano (otro contexto) | Es normal: cada contexto tiene su propia referencia |
 | `ModuleNotFoundError: fastapi` | Falta instalar los extras | `py -m pip install -e .[web]` |
+| `DNS_PROBE_FINISHED_NXDOMAIN` con el túnel | El DNS de la red guardó que la dirección no existe | Usa `py scripts/serve.py --https` (opción A) |
+| El celular no abre `https://<ip>:8000` | Firewall de Windows o redes distintas | Permite Python en el firewall y usa la misma red |

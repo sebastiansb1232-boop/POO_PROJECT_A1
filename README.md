@@ -52,14 +52,15 @@ En Linux o macOS, cambia `py` por `python3`.
 
 ### Con tu celular
 
-El navegador solo entrega el acelerómetro en páginas **HTTPS**. La forma más fácil es un túnel:
+El navegador solo entrega el acelerómetro en páginas **HTTPS**. Lo más simple es que la PC cree su propio certificado:
 
 ```
-py scripts/serve.py                                 # terminal 1
-cloudflared tunnel --url http://localhost:8000      # terminal 2 → te da una URL https://...
+py scripts/serve.py --https
 ```
 
-Abre esa URL en el celular, pulsa **Usar sensores del celular** (en iPhone acepta el permiso) y camina normal unos 80 segundos. Después prueba a cojear o a cargar una mochila pesada.
+Con la PC y el celular en la misma red (o la PC conectada al hotspot del celular), abre en el celular la dirección `https://<ip>:8000` que muestra la terminal y acepta la advertencia del certificado. Pulsa **Usar sensores del celular** (en iPhone acepta el permiso) y camina normal unos 80 segundos. Después prueba a cojear o a cargar una mochila pesada.
+
+También funciona con un túnel: `cloudflared tunnel --url http://localhost:8000`.
 
 Más detalles y solución de problemas: [manual de usuario](docs/06-manual-de-usuario.md).
 
